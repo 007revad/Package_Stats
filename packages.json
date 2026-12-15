@@ -1,19 +1,22 @@
 {
   "owner": "007revad",
   "packages": [
-    { "name": "Ookla Speedtest",   "repo": "Synology_Ookla_Speedtest" },
-    { "name": "Open SpeedTest",    "repo": "Synology_Open_Speedtest" },
-    { "name": "Libre SpeedTest",   "repo": "Synology_Libre_Speedtest" },
-    { "name": "Transcode Drivers", "repo": "Transcode_for_x25" },
-    { "name": "DSM Notify",        "repo": "DSM_Notify" },
-    { "name": "Drive Info",        "repo": "Synology_drive_info" },
-    { "name": "AQC Unlock",        "repo": "Synology_AQC_Unlock" },
-    { "name": "Source Manager",    "repo": "Syno_Package_Source_Manager" },
-    { "name": "CPU Temp",          "repo": "Syno_CPU_Temperature" },
-    { "name": "Syno iperf3",       "repo": "Syno_iperf3_Speedtest" },
-    { "name": "Syno Toolbox",      "repo": "Syno_Toolbox" },
-    { "name": "App Mover",         "repo": "Syno_app_mover" },
-    { "name": "Medusa",            "repo": "Synology_Medusa" },
-    { "name": "eMMC Fix",          "repo": "Syno_reduce_eMMC_wear" }
+    { "name": "Ookla Speedtest",     "repo": "Synology_Ookla_Speedtest" },
+    { "name": "Open SpeedTest",      "repo": "Synology_Open_Speedtest" },
+    { "name": "Libre SpeedTest",     "repo": "Synology_Libre_Speedtest" },
+    { "name": "Transcode Drivers",   "repo": "Transcode_for_x25" },
+    { "name": "DSM Notify",          "repo": "DSM_Notify" },
+    { "name": "Drive Info",          "repo": "Synology_drive_info" },
+    { "name": "AQC Unlock",          "repo": "Synology_AQC_Unlock" },
+    { "name": "Source Manager",      "repo": "Syno_Package_Source_Manager" },
+    { "name": "CPU Temp",            "repo": "Syno_CPU_Temperature" },
+    { "name": "Syno iperf3",         "repo": "Syno_iperf3_Speedtest" },
+    { "name": "Syno Toolbox",        "repo": "Syno_Toolbox" },
+    { "name": "App Mover",           "repo": "Syno_app_mover" },
+    { "name": "Medusa",              "repo": "Synology_Medusa" },
+    { "name": "eMMC Fix",            "repo": "Syno_reduce_eMMC_wear" }
+    { "name": "ADM Ookla Speedtest", "repo": "Asustor Ookla Speedtest" }
+    { "name": "ADM Open SpeedTest",  "repo": "Asustor Open Speedtest" }
+    { "name": "ADM Libre SpeedTest", "repo": "Asustor LibreSpeed Speedtest" }
   ]
 }
