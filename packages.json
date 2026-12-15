@@ -15,8 +15,8 @@
     { "name": "App Mover",           "repo": "Syno_app_mover" },
     { "name": "Medusa",              "repo": "Synology_Medusa" },
     { "name": "eMMC Fix",            "repo": "Syno_reduce_eMMC_wear" },
-    { "name": "ADM Ookla Speedtest", "repo": "Asustor Ookla Speedtest" },
-    { "name": "ADM Open SpeedTest",  "repo": "Asustor Open Speedtest" },
-    { "name": "ADM Libre SpeedTest", "repo": "Asustor LibreSpeed Speedtest" }
+    { "name": "ADM Ookla Speedtest", "repo": "Asustor_Ookla_Speedtest" },
+    { "name": "ADM Open SpeedTest",  "repo": "Asustor_Open_Speedtest" },
+    { "name": "ADM Libre SpeedTest", "repo": "Asustor_LibreSpeed_Speedtest" }
   ]
 }
