@@ -351,7 +351,7 @@ function renderOne(name) {
   const max = Math.max(1, ...s.rels.map((r) => r.total));
   html += '<section class="card"><h2>Downloads by release</h2><div class="scroll"><div class="rows">';
   for (const r of s.rels) {
-    html += '<div class="row rel"><div class="name" title="' + esc(r.name) + '">' + esc(r.tag) + (r.pre ? '<span class="pill">pre</span>' : "") +
+    html += '<div class="row rel"><div class="name" title="' + esc(r.name) + '">' + esc(r.tag) + (r.pre ? '<span class="pill">pre-release</span>' : "") +
       '</div><div class="date">' + day(r.published) + '</div><div class="bar"><i style="width:' + (r.total / max * 100).toFixed(1) +
       '%"></i></div><div class="num">' + fmt(r.total) + "</div></div>";
   }
