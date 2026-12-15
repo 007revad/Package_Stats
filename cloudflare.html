@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare Worker stats</title>
+<link rel="shortcut icon" href="images/favicon.ico">
+<style>
+/* Same look as index.html. Reads the weekly report saved in data/cloudflare.txt. */
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --ink:#18212e; --muted:#657185; --line:#e1e6ee;
+  --accent:#1a63d6; --bar:#2f7de1; --track:#dde8f8; --bad:#b42318;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e131a; --panel:#161c26; --ink:#e5e9f0; --muted:#8a95a7; --line:#252f3d;
+    --accent:#6cb0ff; --bar:#3f8cf2; --track:#1e3250; --bad:#ff8a80;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:1.5rem;line-height:1.2;margin:0;text-wrap:balance}
+.navlink{font-size:.9rem}
+.status{font-size:.82rem;color:var(--muted);margin:0 0 16px}
+.err{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile .k{font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.tile .v{font-size:1.55rem;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:18px}
+section.card h2{font-size:1rem;margin:0 0 10px}
+.cardhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.cardhead h2{margin:0}
+.cardhead .sub{font-size:.82rem;color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:12rem 1fr 5.5rem 4rem;gap:10px;align-items:center;font-size:.9rem}
+.row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .num{text-align:right;font-weight:600}
+.row .pct{text-align:right;color:var(--muted);font-size:.82rem}
+.bar{height:9px;background:var(--track);border-radius:5px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--bar);border-radius:5px}
+.scroll{max-height:460px;overflow:auto;padding-right:6px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;margin-top:10px}
+button:hover{border-color:var(--accent)}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+@media (max-width:560px){
+  .row{grid-template-columns:8rem 1fr 4.5rem}
+  .row .pct{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Cloudflare Worker stats</h1>
+    <a class="navlink" href="index.html">&larr; Package downloads</a>
+  </header>
+  <p class="status" id="status" aria-live="polite">Loading…</p>
+  <main id="view"></main>
+  <noscript>This page needs JavaScript to read data/cloudflare.txt.</noscript>
+</div>
+
+<script>
+/* The weekly report is plain text exactly as the stats script prints it:
+     -------- Section title --------
+       count  label            (Countries are "label  count")
+     --------------------------------------
+       49     Different ...    (summary line after a section)
+   Replace data/cloudflare.txt each week and commit it. */
+const DATA_FILE = "data/cloudflare.txt";
+const SHOW_FIRST = 10;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Number(n).toLocaleString();
+const expanded = new Set();
+let report = null;
+
+function parseReport(text) {
+  const sections = [];
+  let cur = null, last = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^-+$/.test(line)) { last = cur; cur = null; continue; }       // closing rule
+    let m = line.match(/^-{2,}\s*(\S.*?)\s*-{2,}$/);                   // "---- Title ----"
+    if (m) { cur = { title: m[1], rows: [], different: null, differentLabel: "" }; sections.push(cur); continue; }
+    if (!cur) {
+      m = line.match(/^(\d+)\s+(Different\s.+)$/);                     // "49  Different DSM Versions"
+      if (m && last) { last.different = Number(m[1]); last.differentLabel = m[2]; }
+      continue;
+    }
+    m = line.match(/^(\d+)\s+(\S.*)$/);                                // "count  label"
+    if (m) { cur.rows.push({ label: m[2].trim(), n: Number(m[1]) }); continue; }
+    m = line.match(/^(\S.*?)\s+(\d+)$/);                               // "label  count"
+    if (m) cur.rows.push({ label: m[1].trim(), n: Number(m[2]) });
+  }
+  return sections;
+}
+
+function tile(k, v) {
+  return '<div class="tile"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>";
+}
+
+function render() {
+  const sections = report.sections;
+  const totals = sections[0] && sections[0].rows.length && !/last\s/i.test(sections[0].title) ? sections[0] : null;
+  const lists = sections.filter((s) => s !== totals);
+  const totalReq = totals ? (totals.rows.find((r) => /total requests/i.test(r.label)) || {}).n : null;
+
+  let html = '<div class="tiles">';
+  if (totals) for (const r of totals.rows) html += tile(r.label, fmt(r.n));
+  for (const s of lists) {
+    if (s.different != null) html += tile(s.differentLabel, fmt(s.different));
+  }
+  html += "</div>";
+
+  lists.forEach((s, i) => {
+    if (!s.rows.length) return;
+    const isTop = /^top\b/i.test(s.title);
+    const base = isTop && totalReq ? totalReq : s.rows.reduce((t, r) => t + r.n, 0);
+    const max = Math.max(1, ...s.rows.map((r) => r.n));
+    const open = expanded.has(i);
+    const shown = open ? s.rows : s.rows.slice(0, SHOW_FIRST);
+    const sub = isTop ? "share of all requests" : "share of this list";
+    html += '<section class="card"><div class="cardhead"><h2>' + esc(s.title) + '</h2><span class="sub">' +
+      (s.different != null ? fmt(s.different) + " different, " : "") + sub + "</span></div>";
+    html += (open ? '<div class="scroll">' : "") + '<div class="rows">';
+    for (const r of shown) {
+      html += '<div class="row"><span class="name" title="' + esc(r.label) + '">' + esc(r.label) + '</span>' +
+        '<span class="bar"><i style="width:' + (r.n / max * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="num">' + fmt(r.n) + '</span>' +
+        '<span class="pct">' + (base ? (r.n / base * 100).toFixed(1) + "%" : "") + "</span></div>";
+    }
+    html += "</div>" + (open ? "</div>" : "");
+    if (s.rows.length > SHOW_FIRST) {
+      html += '<button type="button" data-sec="' + i + '">' + (open ? "Show top " + SHOW_FIRST : "Show all " + fmt(s.rows.length)) + "</button>";
+    }
+    html += "</section>";
+  });
+  $("view").innerHTML = html;
+}
+
+async function init() {
+  let r;
+  try { r = await fetch(DATA_FILE, { cache: "no-cache" }); } catch (e) { r = null; }
+  if (!r || !r.ok) {
+    $("status").innerHTML = '<span class="err">Could not load ' + esc(DATA_FILE) + " (" + (r ? "HTTP " + r.status : "network error") +
+      '). Open this page from a web server such as GitHub Pages, or run <code>python3 -m http.server</code> in this folder, ' +
+      "and check that the file exists.</span>";
+    return;
+  }
+  const text = await r.text();
+  const sections = parseReport(text);
+  if (!sections.length) {
+    $("status").innerHTML = '<span class="err">' + esc(DATA_FILE) + " has no recognisable sections.</span>";
+    return;
+  }
+  report = { sections };
+  const period = (sections.map((s) => (s.title.match(/\(([^)]*)\)/) || [])[1]).find(Boolean)) || "";
+  const mod = r.headers.get("last-modified");
+  const when = mod && !isNaN(new Date(mod)) ? new Date(mod).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+  $("status").textContent = "Cloudflare Worker report" + (period ? " (" + period + ")" : "") + (when ? ", file updated " + when : "") + ".";
+  render();
+}
+
+$("view").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-sec]");
+  if (!b) return;
+  const i = Number(b.dataset.sec);
+  if (expanded.has(i)) expanded.delete(i); else expanded.add(i);
+  render();
+});
+
+init();
+</script>
+</body>
+</html>
