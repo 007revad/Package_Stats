@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package downloads</title>
+<style>
+/* Layout: one column, summary tiles first, then ranked bars, then detail table. */
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --ink:#18212e; --muted:#657185; --line:#e1e6ee;
+  --accent:#1a63d6; --bar:#2f7de1; --track:#dde8f8; --bad:#b42318; --warn:#8a5a00;
+  --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e131a; --panel:#161c26; --ink:#e5e9f0; --muted:#8a95a7; --line:#252f3d;
+    --accent:#6cb0ff; --bar:#3f8cf2; --track:#1e3250; --bad:#ff8a80; --warn:#e0a82e;
+    color-scheme:dark;
+  }
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:1.5rem;line-height:1.2;margin:0;text-wrap:balance}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted)}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+select{min-width:13rem}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+.check{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--ink)}
+.status{font-size:.82rem;color:var(--muted);margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile .k{font-size:.78rem;color:var(--muted);margin-bottom:2px}
+.tile .v{font-size:1.55rem;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+.tile .s{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:18px}
+section.card h2{font-size:1rem;margin:0 0 10px}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.err{color:var(--bad)}
+.warn{color:var(--warn)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:11rem 1fr 5.5rem;gap:10px;align-items:center;font-size:.9rem}
+.row.rel{grid-template-columns:9rem 6.5rem 1fr 5.5rem}
+.row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .num{text-align:right;font-weight:600}
+.row .date{color:var(--muted);font-size:.82rem}
+.bar{height:9px;background:var(--track);border-radius:5px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--bar);border-radius:5px}
+.scroll{max-height:460px;overflow:auto;padding-right:6px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
+td.r,th.r{text-align:right}
+td.f{font-family:var(--mono);font-size:.82rem;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:.7rem;padding:0 6px;border:1px solid var(--line);border-radius:9px;color:var(--muted);margin-left:6px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
+.cardhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cardhead h2{margin:0}
+.seg{display:flex;gap:0}
+.seg button{border-radius:0;padding:4px 12px;font-size:.85rem;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line)}
+.spark i{flex:1 1 0;min-width:2px;min-height:1px;background:var(--bar);border-radius:2px 2px 0 0}
+.axis{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;color:var(--muted);margin-top:4px}
+@media (max-width:560px){
+  .row{grid-template-columns:8rem 1fr 4.5rem}
+  .row.rel{grid-template-columns:7rem 1fr 4.5rem}
+  .row.rel .date{display:none}
+  select{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="title">Package downloads</h1>
+    <div class="controls">
+      <label for="pkg">Package</label>
+      <select id="pkg"></select>
+      <label class="check" for="onlyPkg"><input type="checkbox" id="onlyPkg" checked> Package files only (.spk, .apk)</label>
+      <button type="button" id="refresh">Refresh</button>
+    </div>
+  </header>
+  <p class="status" id="status" aria-live="polite">Loading from GitHub…</p>
+  <main id="view"></main>
+  <noscript>This page needs JavaScript to read download counts from GitHub.</noscript>
+</div>
+
+<script>
+/* The package list lives in packages.json (shared with the daily snapshot
+   script) and is loaded when the page starts. */
+let OWNER = "";
+let PACKAGES = [];
+
+const PKG_FILE = /\.(spk|apk)$/i;
+const CACHE_MS = 30 * 60 * 1000;      // GitHub allows 60 anonymous API calls per hour per IP
+const API = "https://api.github.com";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Number(n).toLocaleString();
+const state = { data: new Map(), pkg: "all", onlyPkg: true, showAllFiles: false, history: {}, range: 30 };
+
+/* ---- Data ---------------------------------------------------------------- */
+async function fetchReleases(repo, force) {
+  const key = "pkgstats:v1:" + OWNER + "/" + repo;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { cached = null; }
+  if (!force && cached && Date.now() - cached.t < CACHE_MS) return { releases: cached.releases, t: cached.t };
+
+  const out = [];
+  try {
+    for (let page = 1; page <= 5; page++) {
+      let r;
+      try {
+        r = await fetch(API + "/repos/" + OWNER + "/" + repo + "/releases?per_page=100&page=" + page,
+                        { headers: { Accept: "application/vnd.github+json" } });
+      } catch (e) {
+        throw new Error("Could not reach GitHub. Check your connection.");
+      }
+      if (!r.ok) {
+        if (r.status === 404) throw new Error("Repository " + OWNER + "/" + repo + " not found. Check its name in PACKAGES.");
+        if ((r.status === 403 || r.status === 429) && r.headers.get("x-ratelimit-remaining") === "0") {
+          const reset = new Date(Number(r.headers.get("x-ratelimit-reset")) * 1000);
+          throw new Error("GitHub rate limit reached. Try again after " + reset.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ".");
+        }
+        throw new Error("GitHub returned HTTP " + r.status + ".");
+      }
+      const list = await r.json();
+      for (const rel of list) {
+        out.push({
+          tag: rel.tag_name,
+          name: rel.name || rel.tag_name,
+          published: rel.published_at || rel.created_at || "",
+          pre: !!rel.prerelease,
+          draft: !!rel.draft,
+          assets: (rel.assets || []).map((a) => ({ name: a.name, n: a.download_count | 0 }))
+        });
+      }
+      if (list.length < 100) break;
+    }
+  } catch (e) {
+    if (cached) return { releases: cached.releases, t: cached.t, stale: true, error: e.message };
+    throw e;
+  }
+  const t = Date.now();
+  try { localStorage.setItem(key, JSON.stringify({ t: t, releases: out })); } catch (e) { /* storage unavailable */ }
+  return { releases: out, t: t };
+}
+
+function summarize(releases) {
+  const rels = releases.filter((r) => !r.draft).map((r) => {
+    const files = r.assets.filter((a) => !state.onlyPkg || PKG_FILE.test(a.name));
+    return Object.assign({}, r, { files: files, total: files.reduce((s, a) => s + a.n, 0) });
+  });
+  const total = rels.reduce((s, r) => s + r.total, 0);
+  const dates = rels.map((r) => r.published).filter(Boolean).sort();
+  const allAssets = releases.reduce((s, r) => s + r.assets.length, 0);
+  return { rels: rels, total: total, first: dates[0] || "", latest: rels[0] || null, allAssets: allAssets };
+}
+
+async function loadAll(force) {
+  const order = PACKAGES.slice().sort((a, b) => (b.name === state.pkg) - (a.name === state.pkg));
+  const queue = [];
+  for (const p of order) {
+    if (!p.repo) { state.data.set(p.name, { status: "unset" }); continue; }
+    if (force || !state.data.has(p.name)) state.data.set(p.name, { status: "loading" });
+    queue.push(p);
+  }
+  render();
+  let i = 0;
+  const worker = async () => {
+    while (i < queue.length) {
+      const p = queue[i++];
+      try { state.data.set(p.name, Object.assign({ status: "ok" }, await fetchReleases(p.repo, force))); }
+      catch (e) { state.data.set(p.name, { status: "error", error: e.message }); }
+      render();
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+}
+
+/* ---- History (from data/history.json, written by scripts/snapshot.sh) ---- */
+/* Downloads gained between each package's consecutive snapshots, credited to the
+   later snapshot's date. A drop (a deleted release or file) counts as 0. */
+function dailyGains(names) {
+  const key = state.onlyPkg ? "p" : "a";
+  const dates = Object.keys(state.history).sort();
+  const gains = {};
+  for (const n of names) {
+    let prev = null;
+    for (const d of dates) {
+      const e = state.history[d][n];
+      if (!e) continue;
+      if (prev !== null) gains[d] = (gains[d] || 0) + Math.max(0, e[key] - prev);
+      prev = e[key];
+    }
+  }
+  return Object.keys(gains).sort().map((d) => ({ date: d, n: gains[d] }));
+}
+
+function sumSince(series, days) {
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  return series.filter((p) => p.date > cutoff).reduce((s, p) => s + p.n, 0);
+}
+
+function historyBlock(names, label) {
+  const dates = Object.keys(state.history).sort();
+  if (!dates.length) {
+    return '<section class="card"><h2>Downloads over time</h2><p class="note">No history yet. Run the "Snapshot download counts" workflow once; ' +
+      "the chart fills in from the next day's snapshot.</p></section>";
+  }
+  const series = dailyGains(names);
+  if (!series.length) {
+    return '<section class="card"><h2>Downloads over time</h2><p class="note">History began on ' + esc(dates[0]) +
+      ". Daily changes appear after the next snapshot.</p></section>";
+  }
+  const shown = state.range ? series.slice(-state.range) : series;
+  const max = Math.max(1, ...shown.map((p) => p.n));
+  const best = series.reduce((b, p) => (p.n > b.n ? p : b), series[0]);
+  let html = '<div class="tiles">' +
+    tile("Last 7 days", fmt(sumSince(series, 7)), label) +
+    tile("Last 30 days", fmt(sumSince(series, 30)), label) +
+    tile("Best day", fmt(best.n), best.date) + "</div>";
+  html += '<section class="card"><div class="cardhead"><h2>Downloads per day</h2><div class="seg" role="group" aria-label="Chart range">';
+  for (const r of [[30, "30 days"], [90, "90 days"], [0, "All"]]) {
+    html += '<button type="button" data-range="' + r[0] + '" aria-pressed="' + (state.range === r[0]) + '">' + r[1] + "</button>";
+  }
+  html += '</div></div><div class="spark" role="img" aria-label="Bar chart of downloads per day">';
+  for (const p of shown) {
+    html += '<i style="height:' + (p.n / max * 100).toFixed(1) + '%" title="' + esc(p.date + ": " + fmt(p.n) + " downloads") + '"></i>';
+  }
+  html += '</div><div class="axis"><span>' + esc(shown[0].date) + "</span><span>Tallest bar: " + fmt(max) + "</span><span>" +
+    esc(shown[shown.length - 1].date) + "</span></div>";
+  html += '<p class="note">One bar per daily snapshot. If a snapshot is missed, that bar covers the extra days. History started on ' + esc(dates[0]) + ".</p></section>";
+  return html;
+}
+
+/* ---- Rendering ----------------------------------------------------------- */
+function day(iso) { return iso ? iso.slice(0, 10) : "—"; }
+function tile(k, v, s) {
+  return '<div class="tile"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : "") + "</div>";
+}
+
+function renderStatus() {
+  const ok = [...state.data.values()].filter((d) => d.status === "ok");
+  const loading = [...state.data.values()].filter((d) => d.status === "loading").length;
+  const errors = [...state.data.values()].filter((d) => d.status === "error" || d.error).length;
+  let msg;
+  if (loading) msg = "Loading " + loading + " package" + (loading === 1 ? "" : "s") + " from GitHub…";
+  else if (ok.length) {
+    const oldest = Math.min(...ok.map((d) => d.t));
+    msg = "Counts as of " + new Date(oldest).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) +
+          ". Cached for up to 30 minutes; Refresh to fetch again.";
+  } else msg = "No data loaded.";
+  if (errors) msg += " " + errors + " package" + (errors === 1 ? "" : "s") + " had problems.";
+  $("status").textContent = msg;
+}
+
+function renderAll() {
+  const rows = PACKAGES.map((p) => {
+    const d = state.data.get(p.name) || { status: "loading" };
+    const s = d.status === "ok" ? summarize(d.releases) : null;
+    return { p: p, d: d, s: s };
+  });
+  const loaded = rows.filter((r) => r.s);
+  rows.sort((a, b) => (b.s ? b.s.total : -1) - (a.s ? a.s.total : -1));
+  const grand = loaded.reduce((t, r) => t + r.s.total, 0);
+  const top = loaded.slice().sort((a, b) => b.s.total - a.s.total)[0];
+  const max = Math.max(1, ...loaded.map((r) => r.s.total));
+  const withRepo = PACKAGES.filter((p) => p.repo).length;
+
+  let html = '<div class="tiles">' +
+    tile("Total downloads", fmt(grand), state.onlyPkg ? "package files only" : "all release files") +
+    tile("Packages loaded", loaded.length + " of " + withRepo, (PACKAGES.length - withRepo) ? (PACKAGES.length - withRepo) + " without a repo name" : "") +
+    tile("Most downloaded", top ? top.p.name : "—", top ? fmt(top.s.total) + " downloads" : "") +
+    "</div>";
+
+  html += historyBlock(PACKAGES.filter((p) => p.repo).map((p) => p.name), "all packages");
+
+  html += '<section class="card"><h2>Downloads by package</h2><div class="rows">';
+  for (const r of rows) {
+    const name = '<a class="name" href="#' + encodeURIComponent(r.p.name) + '">' + esc(r.p.name) + "</a>";
+    if (r.s) {
+      html += '<div class="row">' + name + '<div class="bar"><i style="width:' + (r.s.total / max * 100).toFixed(1) + '%"></i></div><div class="num">' + fmt(r.s.total) + "</div></div>";
+    } else {
+      const text = r.d.status === "unset" ? "repo not set" : r.d.status === "error" ? r.d.error : "loading…";
+      html += '<div class="row">' + name + '<div class="' + (r.d.status === "error" ? "err" : "note") + '" style="grid-column:2 / 4;margin:0">' + esc(text) + "</div></div>";
+    }
+  }
+  html += "</div></section>";
+
+  html += '<section class="card"><h2>Latest releases</h2><div class="tablewrap"><table><thead><tr>' +
+    '<th>Package</th><th class="r">Total</th><th class="r">Releases</th><th>Latest</th><th>Released</th><th class="r">Latest downloads</th></tr></thead><tbody>';
+  for (const r of rows) {
+    const link = '<a href="#' + encodeURIComponent(r.p.name) + '">' + esc(r.p.name) + "</a>";
+    if (r.s) {
+      const l = r.s.latest;
+      html += "<tr><td>" + link + '</td><td class="r">' + fmt(r.s.total) + '</td><td class="r">' + r.s.rels.length + "</td><td>" +
+        (l ? esc(l.tag) + (l.pre ? '<span class="pill">pre-release</span>' : "") : "—") + "</td><td>" + (l ? day(l.published) : "—") +
+        '</td><td class="r">' + (l ? fmt(l.total) : "—") + "</td></tr>";
+    } else {
+      html += "<tr><td>" + link + '</td><td colspan="5" class="note">' + esc(r.d.status === "unset" ? "repo not set" : r.d.status === "error" ? r.d.error : "loading…") + "</td></tr>";
+    }
+  }
+  html += "</tbody></table></div>";
+  html += '<p class="note">GitHub only reports running totals, so this page shows downloads to date, not downloads per week.</p></section>';
+  return html;
+}
+
+function renderOne(name) {
+  const p = PACKAGES.find((x) => x.name === name);
+  const d = state.data.get(name) || { status: "loading" };
+  let html = "";
+  if (d.status === "unset") return '<section class="card"><h2>' + esc(name) + '</h2><p class="note">No repository name is set for this package. Add it to PACKAGES near the top of this page.</p></section>';
+  if (d.status === "loading") return '<section class="card"><h2>' + esc(name) + '</h2><p class="note">Loading…</p></section>';
+  if (d.status === "error") return '<section class="card"><h2>' + esc(name) + '</h2><p class="err">' + esc(d.error) + "</p></section>";
+
+  const s = summarize(d.releases);
+  const repoUrl = "https://github.com/" + OWNER + "/" + p.repo;
+  const days = s.first ? Math.max(1, (Date.now() - new Date(s.first).getTime()) / 86400000) : 1;
+  const l = s.latest;
+  html += '<p class="note" style="margin:0 0 12px"><a href="' + esc(repoUrl) + '" target="_blank" rel="noopener">github.com/' + esc(OWNER + "/" + p.repo) + "</a></p>";
+  if (d.stale) html += '<p class="warn">Showing older saved counts: ' + esc(d.error) + "</p>";
+  html += '<div class="tiles">' +
+    tile("Total downloads", fmt(s.total), state.onlyPkg ? "package files only" : "all release files") +
+    tile("Releases", String(s.rels.length), s.first ? "first on " + day(s.first) : "") +
+    tile("Latest release", l ? l.tag : "—", l ? day(l.published) : "") +
+    tile("Latest downloads", l ? fmt(l.total) : "—", l ? "for " + l.tag : "") +
+    tile("Average per day", s.first ? (s.total / days).toFixed(1) : "—", s.first ? "since first release" : "") +
+    "</div>";
+
+  if (s.total === 0 && state.onlyPkg && s.allAssets > 0) {
+    html += '<p class="warn">No .spk or .apk files have downloads. Untick "Package files only" to count every release file.</p>';
+  }
+
+  html += historyBlock([name], name);
+
+  const max = Math.max(1, ...s.rels.map((r) => r.total));
+  html += '<section class="card"><h2>Downloads by release</h2><div class="scroll"><div class="rows">';
+  for (const r of s.rels) {
+    html += '<div class="row rel"><div class="name" title="' + esc(r.name) + '">' + esc(r.tag) + (r.pre ? '<span class="pill">pre</span>' : "") +
+      '</div><div class="date">' + day(r.published) + '</div><div class="bar"><i style="width:' + (r.total / max * 100).toFixed(1) +
+      '%"></i></div><div class="num">' + fmt(r.total) + "</div></div>";
+  }
+  if (!s.rels.length) html += '<p class="note">This repository has no releases.</p>';
+  html += "</div></div></section>";
+
+  const files = [];
+  for (const r of s.rels) for (const f of r.files) files.push({ file: f.name, tag: r.tag, n: f.n });
+  files.sort((a, b) => b.n - a.n);
+  const shown = state.showAllFiles ? files : files.slice(0, 15);
+  html += '<section class="card"><h2>Most downloaded files</h2><div class="tablewrap"><table><thead><tr><th>File</th><th>Release</th><th class="r">Downloads</th></tr></thead><tbody>';
+  for (const f of shown) html += '<tr><td class="f">' + esc(f.file) + "</td><td>" + esc(f.tag) + '</td><td class="r">' + fmt(f.n) + "</td></tr>";
+  if (!files.length) html += '<tr><td colspan="3" class="note">No files to show.</td></tr>';
+  html += "</tbody></table></div>";
+  if (files.length > 15) html += '<p class="note"><button type="button" class="linkbtn" id="toggleFiles">' + (state.showAllFiles ? "Show top 15" : "Show all " + files.length + " files") + "</button></p>";
+  html += "</section>";
+  return html;
+}
+
+function render() {
+  $("title").textContent = state.pkg === "all" ? "Package downloads" : state.pkg + " downloads";
+  document.title = state.pkg === "all" ? "Package downloads" : state.pkg + " downloads";
+  $("view").innerHTML = state.pkg === "all" ? renderAll() : renderOne(state.pkg);
+  const t = $("toggleFiles");
+  if (t) t.addEventListener("click", () => { state.showAllFiles = !state.showAllFiles; render(); });
+  document.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => { state.range = Number(b.dataset.range); render(); }));
+  renderStatus();
+}
+
+/* ---- Wiring -------------------------------------------------------------- */
+function readHash() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  return PACKAGES.some((p) => p.name === h) ? h : "all";
+}
+function buildSelect() {
+  const sel = $("pkg");
+  sel.innerHTML = '<option value="all">All packages</option>' +
+    PACKAGES.map((p) => '<option value="' + esc(p.name) + '">' + esc(p.name) + (p.repo ? "" : " (repo not set)") + "</option>").join("");
+  sel.value = state.pkg;
+}
+$("pkg").addEventListener("change", (e) => { location.hash = e.target.value === "all" ? "" : "#" + encodeURIComponent(e.target.value); if (e.target.value === "all") { state.pkg = "all"; render(); } });
+window.addEventListener("hashchange", () => { state.pkg = readHash(); state.showAllFiles = false; $("pkg").value = state.pkg; render(); });
+$("onlyPkg").addEventListener("change", (e) => { state.onlyPkg = e.target.checked; render(); });
+$("refresh").addEventListener("click", () => loadAll(true));
+
+async function init() {
+  try {
+    const r = await fetch("packages.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const cfg = await r.json();
+    OWNER = cfg.owner;
+    PACKAGES = cfg.packages;
+  } catch (e) {
+    $("status").textContent = "";
+    $("view").innerHTML = '<section class="card"><p class="err">Could not load packages.json (' + esc(e.message) +
+      '). Open this page from a web server such as GitHub Pages, or run <code>python3 -m http.server</code> in this folder. ' +
+      "Browsers block local files from reading each other.</p></section>";
+    return;
+  }
+  try {
+    const r = await fetch("data/history.json", { cache: "no-store" });
+    if (r.ok) state.history = (await r.json()).days || {};
+  } catch (e) { /* history is optional */ }
+  state.pkg = readHash();
+  buildSelect();
+  loadAll(false);
+}
+init();
+</script>
+</body>
+</html>

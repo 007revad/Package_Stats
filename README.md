@@ -9,5 +9,5 @@
 
 ### Description
 
-Description goes here
+One page showing GitHub release download counts for all packages, with a drop-down to pick a package. A daily GitHub Action saves the totals so the page can chart downloads per day.
 
