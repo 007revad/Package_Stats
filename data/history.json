@@ -2,36 +2,36 @@
   "days": {
     "2026-12-15": {
       "Ookla Speedtest": {
-        "p": 6764,
-        "a": 6764
+        "p": 6765,
+        "a": 6765
       },
       "Open SpeedTest": {
-        "p": 6112,
-        "a": 6112
+        "p": 6114,
+        "a": 6114
       },
       "Libre SpeedTest": {
-        "p": 3577,
-        "a": 3577
+        "p": 3578,
+        "a": 3578
       },
       "Transcode Drivers": {
-        "p": 4750,
-        "a": 5261
+        "p": 4751,
+        "a": 5262
       },
       "DSM Notify": {
         "p": 1212,
         "a": 1212
       },
       "Drive Info": {
-        "p": 20341,
-        "a": 20341
+        "p": 20343,
+        "a": 20343
       },
       "AQC Unlock": {
         "p": 1088,
         "a": 1088
       },
       "Source Manager": {
-        "p": 4491,
-        "a": 4491
+        "p": 4503,
+        "a": 4503
       },
       "CPU Temp": {
         "p": 2816,
@@ -56,8 +56,16 @@
       "eMMC Fix": {
         "p": 58,
         "a": 58
+      },
+      "ADM Ookla Speedtest": {
+        "p": 48,
+        "a": 48
+      },
+      "ADM Open SpeedTest": {
+        "p": 24,
+        "a": 24
       }
     }
   },
-  "updated": "2026-12-15T02:49:49Z"
+  "updated": "2026-12-15T04:22:53Z"
 }
