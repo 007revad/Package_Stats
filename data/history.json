@@ -699,7 +699,77 @@
         "p": 12,
         "a": 12
       }
+    },
+    "2026-12-25": {
+      "Ookla Speedtest": {
+        "p": 7127,
+        "a": 7127
+      },
+      "Open SpeedTest": {
+        "p": 6362,
+        "a": 6362
+      },
+      "Libre SpeedTest": {
+        "p": 3824,
+        "a": 3824
+      },
+      "Transcode Drivers": {
+        "p": 5072,
+        "a": 5592
+      },
+      "DSM Notify": {
+        "p": 1326,
+        "a": 1326
+      },
+      "Drive Info": {
+        "p": 21768,
+        "a": 21768
+      },
+      "AQC Unlock": {
+        "p": 1146,
+        "a": 1146
+      },
+      "Source Manager": {
+        "p": 5139,
+        "a": 5139
+      },
+      "CPU Temp": {
+        "p": 3093,
+        "a": 3093
+      },
+      "Syno iperf3": {
+        "p": 3385,
+        "a": 3385
+      },
+      "Syno Toolbox": {
+        "p": 8485,
+        "a": 8485
+      },
+      "App Mover": {
+        "p": 3550,
+        "a": 3550
+      },
+      "Medusa": {
+        "p": 236,
+        "a": 236
+      },
+      "eMMC Fix": {
+        "p": 110,
+        "a": 110
+      },
+      "ADM Ookla Speedtest": {
+        "p": 49,
+        "a": 49
+      },
+      "ADM Open SpeedTest": {
+        "p": 24,
+        "a": 24
+      },
+      "ADM Libre SpeedTest": {
+        "p": 12,
+        "a": 12
+      }
     }
   },
-  "updated": "2026-12-24T19:59:59Z"
+  "updated": "2026-12-25T19:51:20Z"
 }
